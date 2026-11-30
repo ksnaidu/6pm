@@ -14,10 +14,10 @@ default = "t3.micro"
 
 }
 
-variable "tags" {
-    type = map 
+# variable "tags" {
+#     type = map 
   
-}
+# }
 
 # variable "sg_ids" {
 #     type = list 
