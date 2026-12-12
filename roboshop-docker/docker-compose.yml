@@ -60,7 +60,7 @@ services:
       USER_PORT: 8080
       AMQP_HOST: rabbitmq
       AMQP_USER: roboshop
-      AMQP_PASSWD: roboshop123
+      AMQP_PASS: roboshop123
     depends_on:
       - rabbitmq
       - cart
