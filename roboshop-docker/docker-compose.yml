@@ -67,7 +67,20 @@ services:
      - rabbitmq
      - cart
      - user
-     
+
+
+  frontend:
+    image: satymanidu/frontend:v1
+    contianer_name: frontend
+    ports: 
+    - "80:80"
+    depends_on:
+    - catalogue
+    - user
+    - cart
+    - shipping
+    - payment
+    
 
 
   
