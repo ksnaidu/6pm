@@ -1,68 +1,66 @@
-
 networks:
- default:
-   driver: bridge
-   name: roboshop
-
+  default:
+    driver: bridge
+    name: roboshop
 
 volumes:
- mongodb:
- redis:
- mysql:
- rabbitmq: #docker volumes create
-
+  mongodb:
+  redis:
+  mysql:
+  rabbitmq:
 
 services:
+
   mongodb:
-    volumes:
-    - mongodb: /data/db #mongodb data store inthis location
-    image: staymnaidu/mongodb:v1
+    image: satyamnaidu/mongodb:v1
     container_name: mongodb
+    volumes:
+      - mongodb:/data/db
 
   catalogue:
     image: satyamnaidu/catalogue:v1
     container_name: catalogue
     depends_on:
-    - mongodb
+      - mongodb
 
   redis:
-    volumes:
-    - redis: /data
     image: redis:7.0
     container_name: redis
-  
+    volumes:
+      - redis:/data
+
   user:
-   image: satyamnaidu/user:v1
-   container_name: user
-   depends_on:
-   - redis
-   - mongodb
+    image: satyamnaidu/user:v1
+    container_name: user
+    depends_on:
+      - redis
+      - mongodb
 
   cart:
-   image: satyamnaidu/cart:v1
-   container_name: cart
-   depends_on:
-   - catalogue
-   - redis
+    image: satyamnaidu/cart:v1
+    container_name: cart
+    depends_on:
+      - catalogue
+      - redis
 
   mysql:
-   volumes:
-   - mysql: /var/lib/mysql
-   image: satyamnaidu/mysql:v1
-   container_name: mysql
+    image: satyamnaidu/mysql:v1
+    container_name: mysql
+    volumes:
+      - mysql:/var/lib/mysql
 
   shipping:
-   image: satyamnaidu/shipping:v1
-   container_name: shippng
-   depends_on:
-   - mysql
-   - cart
+    image: satyamnaidu/shipping:v1
+    container_name: shipping
+    depends_on:
+      - mysql
+      - cart
 
-   rabbitmq:
-    volumes:
-    - rabbitmq: /var/lib/rabbitmq
+  rabbitmq:
     image: rabbitmq:3
     container_name: rabbitmq
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: roboshop
       RABBITMQ_DEFAULT_PASS: roboshop123
@@ -70,29 +68,27 @@ services:
   payment:
     image: satyamnaidu/payment:v1
     container_name: payment
-    ENVIRONMENT:
+    environment:
       CART_HOST: cart
       CART_PORT: 8080
       USER_HOST: user
       USER_PORT: 8080
-      AMQP_POST: rabbitmq
+      AMQP_HOST: rabbitmq
       AMQP_USER: roboshop
       AMQP_PASS: roboshop123
     depends_on:
-    - rabbitmq
-    - cart
-    - user
-
+      - rabbitmq
+      - cart
+      - user
 
   frontend:
-   image: satyamnaidu/frontend:v1
-   container_name: frontend
-   ports:
-   - "80:80"
-   depend_on:
-   - catalogue
-   - user
-   - cart
-   - shipping
-   - payment
-   
+    image: satyamnaidu/frontend:v1
+    container_name: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - catalogue
+      - user
+      - cart
+      - shipping
+      - payment
