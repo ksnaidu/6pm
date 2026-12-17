@@ -1,25 +1,39 @@
-#stage-1: build
-FROM python:3.9.23-alpine3.2 AS builder
+# Stage 1: Build
+FROM python:3.9.23-alpine3.22 AS builder
+
 WORKDIR /build
-#Install build dependencies
+
+# Install build dependencies
 RUN apk add --no-cache python3-dev build-base linux-headers pcre-dev
+
 COPY requirements.txt .
+
 RUN pip3 install --no-cache-dir --prefix=/install -r requirements.txt
 
-##stage-2: final images
+
+# Stage 2: Final image
 FROM python:3.9.23-alpine3.22
+
 EXPOSE 8080
+
 WORKDIR /opt/server
-#Run time dependencoes only
+
+# Install runtime dependencies only
 RUN apk add --no-cache pcre
-#create app user
+
+# Create application user
 RUN addgroup -S roboshop && adduser -S roboshop -G roboshop
-USER roboshop
-#COPY installed python packages from builder
+
+# Copy installed Python packages
 COPY --from=builder /install /usr/local
-#COPY application code
+
+# Copy application files
 COPY --chown=roboshop:roboshop payment.ini .
 COPY --chown=roboshop:roboshop *.py .
+
+# Run application as non-root user
+USER roboshop
+
 CMD ["uwsgi", "--ini", "payment.ini"]
 
 
