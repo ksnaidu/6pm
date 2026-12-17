@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM python:3.9.23-alpine3.22 AS builder
+FROM python:3.9.23-alpine3.2 AS builder
 
 WORKDIR /build
 
