@@ -10,7 +10,7 @@ WORKDIR /opt/server
 RUN addgroup -S roboshop && adduser -S roboshop -G roboshop
 ENV CART_ENDPOINT="CART:8080" \
     DB_HOST="MYSQL" 
-COPY --from=builder /opt/server/target/shipping*.jar /opt/server/shpping.jar
+COPY --from=builder /opt/server/target/shipping-*.jar /opt/server/shipping.jar
 USER roboshop
 CMD ["java", "-jar", "shipping.jar"]
 
